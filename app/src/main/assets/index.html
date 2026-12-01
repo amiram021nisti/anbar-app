@@ -10,6 +10,8 @@
 :root{--bg:#f3f0e8;--card:#fffdf8;--ink:#1d2320;--mut:#6c736e;--line:#e3ddd0;--pri:#1d6b58;--pri2:#e1efe9;--red:#bb3a2c;--red2:#f9e4e0;--amb:#a86d14;--amb2:#fbefd9;--sh:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.04)}
 @media (prefers-color-scheme:dark){:root{--bg:#121514;--card:#1b1f1d;--ink:#eaeeeb;--mut:#97a19b;--line:#2b312e;--pri:#53b898;--pri2:#1c3830;--red:#ee7466;--red2:#3a2320;--amb:#e3ab52;--amb2:#382d1b;--sh:none}}
 [hidden]{display:none!important}
+body:not(.farsude) #dpBox{display:none}
+body.farsude .fs-hide{display:none!important}
 .whbar{max-width:720px;margin:0 auto;padding:0 14px 10px}
 #whSeg button{font-size:14.5px}
 #whSeg button.on{background:var(--pri);color:#fff}
@@ -204,6 +206,11 @@ textarea.inp{min-height:160px;direction:ltr;font-size:12px}
     <button data-w="shop" class="on">🔋 باتری مرکزی</button>
     <button data-w="farsude">📦 انبار فرسوده</button>
   </div>
+  <div class="card" id="dpBox" style="margin-top:10px;padding:12px 14px">
+    <span class="lbl" style="margin-top:0">قیمت روز (هر آمپر — ریال)</span>
+    <input class="inp money" id="dpIn" inputmode="numeric" style="text-align:center;font-size:18px;font-weight:800">
+    <div id="dpVal" style="margin-top:8px;font-size:14px;text-align:center"></div>
+  </div>
 
 </div>
 
@@ -269,7 +276,7 @@ textarea.inp{min-height:160px;direction:ltr;font-size:12px}
         <div class="stepper"><button id="plus">+</button><input class="inp" id="mq" inputmode="decimal" value="۱"><button id="minus">−</button></div>
       </div>
     </div>
-    <div class="row">
+    <div class="row fs-hide">
       <div><span class="lbl">قیمت واحد (ریال)</span><input class="inp money" id="mp" inputmode="decimal"></div>
     </div>
     <span class="lbl">توضیحات (اختیاری)</span>
@@ -280,7 +287,7 @@ textarea.inp{min-height:160px;direction:ltr;font-size:12px}
       <div id="mPaidBox" hidden><span class="lbl">چقدر پرداخت کرد؟ (ریال) — بقیه بدهی‌اش می‌شود</span>
       <input class="inp money" id="mPaid" inputmode="numeric"></div>
     </div>
-    <div class="total"><span>جمع کل</span><b id="mt">۰ ریال</b></div>
+    <div class="total fs-hide"><span>جمع کل</span><b id="mt">۰ ریال</b></div>
     <button class="big out" id="mSave" disabled>ثبت فروش</button>
     <h2>تراکنش‌های اخیر</h2>
     <div id="mlist"></div>
@@ -333,7 +340,7 @@ textarea.inp{min-height:160px;direction:ltr;font-size:12px}
       <div><span class="lbl">دسته‌بندی (کد)</span><input class="inp" id="f-cat" list="cats" style="direction:ltr;text-align:right;text-transform:uppercase"></div>
     </div>
     <datalist id="cats"></datalist>
-    <div class="row">
+    <div class="row fs-hide">
       <div><span class="lbl">قیمت خرید (ریال)</span><input class="inp money" id="f-buy" inputmode="decimal"></div>
       <div><span class="lbl">قیمت فروش (ریال)</span><input class="inp money" id="f-sell" inputmode="decimal"></div>
     </div>
@@ -562,14 +569,14 @@ document.addEventListener('input', e => {
 });
 
 // ---------- داده ----------
-const S = {products:{}, days:{}, warranty:{}, cust:{}, cl:{}, cloud:false, loaded:false};
+const S = {products:{}, days:{}, warranty:{}, cust:{}, cl:{}, dp: 0, cloud:false, loaded:false};
 let base = null;
 const WH_NAMES = {shop: 'باتری مرکزی', farsude: 'انبار فرسوده'};
 let WH = 'shop';
 try { const w = localStorage.getItem('anbar-wh'); if (WH_NAMES[w]) WH = w; } catch(e){}
 const lsKey = w => w === 'shop' ? 'anbar-v1' : 'anbar-v1-' + w;
-function loadLocal(){ S.products = {}; S.days = {}; S.warranty = {}; S.cust = {}; S.cl = {}; try { const o = JSON.parse(localStorage.getItem(lsKey(WH)) || '{}'); S.products = o.products || {}; S.days = o.days || {}; S.warranty = o.warranty || {}; S.cust = o.cust || {}; S.cl = o.cl || {}; } catch(e){} }
-function saveLocal(){ if (S.cloud) return; try { localStorage.setItem(lsKey(WH), JSON.stringify({products:S.products, days:S.days, warranty:S.warranty, cust:S.cust, cl:S.cl})); } catch(e){} }
+function loadLocal(){ S.products = {}; S.days = {}; S.warranty = {}; S.cust = {}; S.cl = {}; S.dp = 0; try { const o = JSON.parse(localStorage.getItem(lsKey(WH)) || '{}'); S.products = o.products || {}; S.days = o.days || {}; S.warranty = o.warranty || {}; S.cust = o.cust || {}; S.cl = o.cl || {}; S.dp = +o.dp || 0; } catch(e){} }
+function saveLocal(){ if (S.cloud) return; try { localStorage.setItem(lsKey(WH), JSON.stringify({products:S.products, days:S.days, warranty:S.warranty, cust:S.cust, cl:S.cl, dp:S.dp})); } catch(e){} }
 const chains = {};
 function write(path, fn){
   chains[path] = (chains[path] || Promise.resolve()).then(fn).catch(e => {
@@ -647,7 +654,8 @@ function subscribeCloud(){
   unsubs.forEach(u => { try { u(); } catch(e){} }); unsubs = [];
   const w = WH;
   base = cloudDb.doc('data/users/' + cloudUid + '/' + w);
-  S.products = {}; S.days = {}; S.warranty = {}; S.cust = {}; S.cl = {}; S.loaded = false;
+  S.products = {}; S.days = {}; S.warranty = {}; S.cust = {}; S.cl = {}; S.dp = 0; S.loaded = false;
+  unsubs.push(base.collection('meta').doc('dp').onSnapshot(d => { if (WH !== w) return; S.dp = d.exists ? +d.data().v || 0 : 0; render(); }, () => {}));
   setMode('loading'); render();
   const timer = setTimeout(() => { if (!S.loaded && WH === w) setMode('slow'); }, 10000);
   unsubs.push(base.collection('products').onSnapshot(s => {
@@ -710,7 +718,7 @@ function allMoves(){
   return out.sort((a, b) => b.t.localeCompare(a.t));
 }
 
-function render(){ renderProducts(); renderWarranty(); renderCust(); renderMoves(); renderReport(); renderPicked(); }
+function render(){ renderDp(); renderProducts(); renderWarranty(); renderCust(); renderMoves(); renderReport(); renderPicked(); }
 
 function renderProducts(){
   renderNicFilter(); renderCatFilter();
@@ -733,7 +741,7 @@ function renderProducts(){
         <div class="meta">${catTag(p)}${p.code ? 'کد ' + esc(p.code) : (p.cat ? '' : '&nbsp;')}</div>
         ${WH === 'farsude' && +p.amp ? `<div class="pr">⚡ ${F(p.amp)} آمپر × ${F(Math.max(0, +p.qty || 0))} = <b>${F(p.amp * Math.max(0, +p.qty || 0))} آمپر</b></div>` : ''}
         ${depWaiting(id) ? `<div class="pr" style="color:var(--amb)">📦 امانت: ${F(depWaiting(id))} عدد (هنوز در انبار)</div>` : ''}
-        ${p.sell || p.buy ? `<div class="pr">فروش <b>${F(p.sell)}</b> · خرید ${F(p.buy)} ریال</div>` : ''}
+        ${p.sell || p.buy ? `<div class="pr fs-hide">فروش <b>${F(p.sell)}</b> · خرید ${F(p.buy)} ریال</div>` : ''}
       </div>
       <div class="qty ${isLow(p) ? 'low' : ''}"><b>${F(p.qty)}</b><span>${esc(p.unit || 'عدد')}</span></div>
     </div>`).join('');
@@ -770,6 +778,9 @@ function periodStats(){
     d.items.forEach(m => {
       const k = keys[rper];
       const a = agg[k] = agg[k] || {sale: 0, profit: 0, units: 0, buy: 0, n: 0};
+      const amp = +(S.products[m.pid] || {}).amp || 0;
+      if (m.kind === 'out') a.ampOut = (a.ampOut || 0) + m.qty * amp;
+      if (m.kind === 'in') a.ampIn = (a.ampIn || 0) + m.qty * amp;
       if (m.kind === 'out'){ a.sale += m.qty * (m.price || 0); a.profit += m.qty * ((m.price || 0) - (m.cost || 0)); a.units += m.qty; a.n++; }
       if (m.kind === 'in'){ a.buy += m.qty * (m.price || 0); }
     });
@@ -783,12 +794,22 @@ function renderPeriod(){
   const cur = agg[curKey] || {sale: 0, profit: 0, units: 0, buy: 0};
   const lbl = {d: 'امروز', m: 'این ماه (' + MONTHS[jm - 1] + ')', y: 'امسال (' + fd(jy) + ')'}[rper];
   const T = (label, v, cls = '', u = 'ریال') => `<div class="card stat ${cls}"><small>${label}</small><b>${F(v)} <span class="u">${u}</span></b></div>`;
+  const totAmp = Object.values(S.products).reduce((s, p) => s + Math.max(0, +p.qty || 0) * (+p.amp || 0), 0);
+  if (WH === 'farsude'){
+    $('#pstats').innerHTML = T('ارزش انبار با قیمت روز', totAmp * (S.dp || 0), 'hi') + T('⚡ کل آمپر انبار', totAmp, 'hi', 'آمپر') +
+      T('آمپر خارج‌شده ' + lbl, cur.ampOut || 0, '', 'آمپر') + T('آمپر واردشده ' + lbl, cur.ampIn || 0, '', 'آمپر');
+  } else
   $('#pstats').innerHTML = T('فروش ' + lbl, cur.sale, 'hi') + T('سود ' + lbl, cur.profit, 'hi') + T('تعداد فروش', cur.units, '', 'عدد') + T('خرید / ورود', cur.buy);
   let keys;
   if (rper === 'd'){ keys = []; for (let i = 0; i < 31; i++){ const [a, b, c] = jOf(new Date(Date.now() - i * 864e5)); keys.push(`${a}/${pad(b)}/${pad(c)}`); } keys = keys.filter((k, i) => i < 7 || agg[k]); }
   else if (rper === 'm'){ keys = []; for (let i = jm; i >= 1; i--) keys.push(`${jy}/${pad(i)}`); }
   else keys = [...new Set([String(jy), ...Object.keys(agg)])].sort().reverse();
   const name = k => rper === 'm' ? MONTHS[+k.split('/')[1] - 1] : fd(k);
+  if (WH === 'farsude'){
+    $('#ptable').innerHTML = `<table class="rt"><tr><th>${{d: 'روز', m: 'ماه', y: 'سال'}[rper]}</th><th>خروج (عدد)</th><th>آمپر خارج‌شده</th><th>آمپر واردشده</th></tr>` +
+      keys.map(k => { const a = agg[k] || {}; return `<tr class="${k === curKey ? 'cur' : ''}"><td class="n">${name(k)}</td><td>${F(a.units || 0)}</td><td>${F(a.ampOut || 0)}</td><td>${F(a.ampIn || 0)}</td></tr>`; }).join('') + '</table>';
+    return;
+  }
   $('#ptable').innerHTML = `<table class="rt"><tr><th>${{d: 'روز', m: 'ماه', y: 'سال'}[rper]}</th><th>فروش</th><th>سود</th><th>تعداد</th></tr>` +
     keys.map(k => { const a = agg[k] || {sale: 0, profit: 0, units: 0}; return `<tr class="${k === curKey ? 'cur' : ''}"><td class="n">${name(k)}</td><td>${F(a.sale)}</td><td>${F(a.profit)}</td><td>${F(a.units)}</td></tr>`; }).join('') + '</table>';
 }
@@ -805,9 +826,10 @@ function renderReport(){
   }));
   const T = (label, v, cls = '', u = 'عدد') => `<div class="card stat ${cls}"><small>${label}</small><b>${F(v)} <span class="u">${u}</span></b></div>`;
   $('#stats').innerHTML =
+    (WH === 'farsude' ? T('⚡ کل آمپر انبار', ps.reduce((s, p) => s + Math.max(0, +p.qty || 0) * (+p.amp || 0), 0), 'hi', 'آمپر') +
+      T('ارزش با قیمت روز', ps.reduce((s, p) => s + Math.max(0, +p.qty || 0) * (+p.amp || 0), 0) * (S.dp || 0), 'hi', 'ریال') :
     T('ارزش انبار (قیمت خرید)', ps.reduce((s, p) => s + Math.max(0, +p.qty || 0) * (p.buy || 0), 0), '', 'ریال') +
-    T('ارزش انبار (قیمت فروش)', ps.reduce((s, p) => s + Math.max(0, +p.qty || 0) * (p.sell || 0), 0), '', 'ریال') +
-    (WH === 'farsude' ? T('⚡ کل آمپر انبار', ps.reduce((s, p) => s + Math.max(0, +p.qty || 0) * (+p.amp || 0), 0), 'hi', 'آمپر') : '') +
+    T('ارزش انبار (قیمت فروش)', ps.reduce((s, p) => s + Math.max(0, +p.qty || 0) * (p.sell || 0), 0), '', 'ریال')) +
     T('کل موجودی انبار', units) + T('تعداد کالاها', ps.length, '', 'قلم') +
     T('تمام شده', zero, zero ? 'zero' : '', 'قلم') + T('رو به اتمام', lowN, '', 'قلم') +
     T('در گارانتی', Object.values(S.warranty).reduce((s, w) => s + (+w.qty || 0), 0));
@@ -1772,6 +1794,26 @@ function entryForm(kind){
     clPut(newId(), e); $('#cfov').classList.remove('on'); render(); toast('✓ ثبت شد');
   };
 }
+
+// ---------- قیمت روز (انبار فرسوده): ارزش = کل آمپر × قیمت روز ----------
+function renderDp(){
+  const amp = Object.values(S.products).reduce((s, p) => s + Math.max(0, +p.qty || 0) * (+p.amp || 0), 0);
+  if (document.activeElement !== $('#dpIn')) $('#dpIn').value = S.dp ? F(S.dp) : '';
+  $('#dpVal').innerHTML = `⚡ ${F(amp)} آمپر × ${F(S.dp || 0)} = <b style="font-size:16px">${F(amp * (S.dp || 0))} ریال</b>`;
+}
+function saveDp(){
+  const v = num($('#dpIn').value);
+  if (v === (S.dp || 0)) return;
+  S.dp = v;
+  if (S.cloud) write('meta/dp', () => base.collection('meta').doc('dp').set({v})); else saveLocal();
+  render(); toast('✓ قیمت روز ذخیره شد');
+}
+$('#dpIn').addEventListener('change', saveDp);
+$('#dpIn').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.target.blur(); } });
+$('#dpIn').addEventListener('input', () => {
+  const amp = Object.values(S.products).reduce((s, p) => s + Math.max(0, +p.qty || 0) * (+p.amp || 0), 0), v = num($('#dpIn').value);
+  $('#dpVal').innerHTML = `⚡ ${F(amp)} آمپر × ${F(v)} = <b style="font-size:16px">${F(amp * v)} ریال</b>`;
+});
 
 go('t-prod');
 init();
