@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>انبار مغازه</title>
+<title>باتری مرکزی</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -196,12 +196,12 @@ textarea.inp{min-height:160px;direction:ltr;font-size:12px}
 </head>
 <body>
 <header>
-  <h1><span id="whTitle">انبار مغازه</span><small id="today"></small></h1>
+  <h1><span id="whTitle">باتری مرکزی</span><small id="today"></small></h1>
   <span class="pill warn" id="mode">در حال اتصال…</span>
 </header>
 <div class="whbar">
   <div class="seg" id="whSeg">
-    <button data-w="shop" class="on">🏪 انبار مغازه</button>
+    <button data-w="shop" class="on">🔋 باتری مرکزی</button>
     <button data-w="farsude">📦 انبار فرسوده</button>
   </div>
 
@@ -213,7 +213,7 @@ textarea.inp{min-height:160px;direction:ltr;font-size:12px}
     <div class="seg" id="ptabs" style="margin-bottom:10px">
       <button data-v="stock" class="on in">موجودی انبار</button>
       <button data-v="war" class="out">گارانتی <span id="warN"></span></button>
-      <button data-v="cust" class="in">مشتری‌ها</button>
+      <button data-v="cust" class="in">طرف‌حساب‌ها</button>
     </div>
     <div id="stockView">
     <div class="search">
@@ -228,9 +228,10 @@ textarea.inp{min-height:160px;direction:ltr;font-size:12px}
     <div id="custView" hidden>
       <div class="search">
         <input class="inp" id="cq" placeholder="جستجوی نام یا شماره…" autocomplete="off">
-        <button class="chip" id="cAdd" style="background:var(--pri);color:#fff;border:0">+ مشتری</button>
+        <button class="chip" id="cAdd" style="background:var(--pri);color:#fff;border:0">+ طرف‌حساب</button>
       </div>
       <div class="stats" id="cStats" style="margin-bottom:10px"></div>
+      <div id="chkSoon"></div>
       <div class="chips" id="cFilt"></div>
       <div id="clist"></div>
     </div>
@@ -274,9 +275,9 @@ textarea.inp{min-height:160px;direction:ltr;font-size:12px}
     <span class="lbl">توضیحات (اختیاری)</span>
     <input class="inp" id="mn" placeholder="توضیح کوتاه">
     <div id="mCustBox">
-      <span class="lbl">مشتری (اختیاری — برای ثبت در پروفایلش)</span>
+      <span class="lbl">طرف‌حساب (اختیاری — برای ثبت در پروفایلش)</span>
       <select class="inp" id="mCust"></select>
-      <div id="mPaidBox" hidden><span class="lbl">مشتری چقدر پرداخت کرد؟ (ریال) — بقیه بدهی‌اش می‌شود</span>
+      <div id="mPaidBox" hidden><span class="lbl">چقدر پرداخت کرد؟ (ریال) — بقیه بدهی‌اش می‌شود</span>
       <input class="inp money" id="mPaid" inputmode="numeric"></div>
     </div>
     <div class="total"><span>جمع کل</span><b id="mt">۰ ریال</b></div>
@@ -325,11 +326,11 @@ textarea.inp{min-height:160px;direction:ltr;font-size:12px}
     <span class="lbl">نام کالا *</span><input class="inp" id="f-name">
     <input id="f-nic" hidden>
     <span class="lbl">اسم فارسی (اختیاری — برای خواندن لیست فارسی)</span>
-    <input class="inp" id="f-fa" placeholder="مثلاً الفاخر لاش آیس">
+    <input class="inp" id="f-fa">
     <div class="nics" data-for="f-nic"></div>
     <div class="row">
       <div hidden><span class="lbl">کد / بارکد</span><div class="fld"><input class="inp" id="f-code" inputmode="text"><button class="scan" id="scanF" aria-label="اسکن بارکد"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3M8 9v6M11 9v6M14 9v6M17 9v6"/></svg></button></div></div>
-      <div><span class="lbl">دسته‌بندی (کد)</span><input class="inp" id="f-cat" list="cats" placeholder="مثلاً E12" style="direction:ltr;text-align:right;text-transform:uppercase"></div>
+      <div><span class="lbl">دسته‌بندی (کد)</span><input class="inp" id="f-cat" list="cats" style="direction:ltr;text-align:right;text-transform:uppercase"></div>
     </div>
     <datalist id="cats"></datalist>
     <div class="row">
@@ -341,6 +342,7 @@ textarea.inp{min-height:160px;direction:ltr;font-size:12px}
       <div><span class="lbl">واحد</span><input class="inp" id="f-unit" placeholder="عدد" list="units"></div>
       <div><span class="lbl">حداقل (هشدار)</span><input class="inp" id="f-min" inputmode="decimal"></div>
     </div>
+    <div id="ampBox"><span class="lbl">آمپر (هر عدد)</span><input class="inp" id="f-amp" inputmode="decimal"></div>
     <datalist id="units"><option value="عدد"><option value="بسته"><option value="کارتن"><option value="کیلو"><option value="متر"><option value="لیتر"></datalist>
     <span class="lbl">توضیحات</span><input class="inp" id="f-note">
     <div class="acts">
@@ -384,7 +386,7 @@ textarea.inp{min-height:160px;direction:ltr;font-size:12px}
     <div class="stepper"><button id="gPlus">+</button><input class="inp" id="gQty" inputmode="numeric"><button id="gMinus">−</button></div>
     <label style="display:flex;gap:8px;align-items:center;margin:14px 4px 0;font-size:14px"><input type="checkbox" id="gDeduct" checked style="width:20px;height:20px"> از موجودی انبار هم کم شود</label>
     <span class="lbl">توضیحات (اختیاری)</span>
-    <input class="inp" id="gNote" placeholder="مثلاً خرابی باتری، اسم مشتری…">
+    <input class="inp" id="gNote">
     <button class="big out" id="gOk">ثبت در گارانتی</button>
     <button class="btn2" id="gCancel">انصراف</button>
   </div>
@@ -410,7 +412,7 @@ textarea.inp{min-height:160px;direction:ltr;font-size:12px}
     <div class="card picked" style="margin-top:8px"><div><b id="sName"></b><small id="sCode" style="direction:ltr;text-align:right"></small><div id="sCat"></div></div></div>
     <div class="row">
       <div><span class="lbl">نیکوتین (mg)</span>
-        <input class="inp" id="sNic" inputmode="decimal" placeholder="مثلاً 12" style="direction:ltr;text-align:center;font-size:20px;font-weight:800"></div>
+        <input class="inp" id="sNic" inputmode="decimal" style="direction:ltr;text-align:center;font-size:20px;font-weight:800"></div>
       <div><span class="lbl">تعداد</span>
         <div class="stepper"><button id="sPlus">+</button><input class="inp" id="sQty" inputmode="decimal"><button id="sMinus">−</button></div></div>
     </div>
@@ -432,9 +434,9 @@ textarea.inp{min-height:160px;direction:ltr;font-size:12px}
       <button class="btn2" id="ocrBtn">📷 عکس گرفتن از اسم برند روی بسته</button>
       <div class="ocrs" id="ocrs"></div>
       <span class="lbl">اسم کالا — چند تگ را با هم انتخاب کنید (قابل ویرایش)</span>
-      <input class="inp" id="wName" placeholder="مثلاً Tokyo Watermelon Ice">
+      <input class="inp" id="wName">
       <span class="lbl">نیکوتین (mg) — اختیاری</span>
-      <input class="inp" id="wNic" inputmode="decimal" placeholder="مثلاً 12" style="direction:ltr;text-align:right">
+      <input class="inp" id="wNic" inputmode="decimal" style="direction:ltr;text-align:right">
       <div class="nics" data-for="wNic"></div>
       <button class="big" id="wNext">بعدی: اسکن بارکد ←</button>
     </div>
@@ -451,11 +453,11 @@ textarea.inp{min-height:160px;direction:ltr;font-size:12px}
           <div><span class="lbl">قیمت خرید (هر عدد)</span><input class="inp money" id="wBuy" inputmode="decimal"></div>
           <div><span class="lbl">قیمت فروش</span><input class="inp money" id="wSell" inputmode="decimal"></div>
         </div>
-        <span class="lbl">دسته‌بندی (کد) — مثلاً E12</span>
-        <input class="inp" id="wCat" placeholder="E12" style="direction:ltr;text-align:center;font-size:19px;font-weight:800;text-transform:uppercase">
+        <span class="lbl">دسته‌بندی (کد)</span>
+        <input class="inp" id="wCat" style="direction:ltr;text-align:center;font-size:19px;font-weight:800;text-transform:uppercase">
         <div class="nics" id="wCatBox"></div>
         <span class="lbl">حداقل موجودی (هشدار وقتی کمتر شد)</span>
-        <div class="stepper"><button id="wMinPlus">+</button><input class="inp" id="wMin" inputmode="decimal" placeholder="مثلاً ۳"><button id="wMinMinus">−</button></div>
+        <div class="stepper"><button id="wMinPlus">+</button><input class="inp" id="wMin" inputmode="decimal"><button id="wMinMinus">−</button></div>
         <button class="big" id="wSave">ثبت ورود به انبار</button>
       </div>
       <button class="btn2" id="wBack">→ برگشت به مرحله ۱</button>
@@ -503,6 +505,34 @@ function g2j(gy, gm, gd){
   return [jy, jm, jd];
 }
 const MONTHS = ['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+function j2g(jy, jm, jd){
+  jy += 1595;
+  let days = -355668 + 365 * jy + Math.floor(jy / 33) * 8 + Math.floor(((jy % 33) + 3) / 4) + jd + (jm < 7 ? (jm - 1) * 31 : ((jm - 7) * 30) + 186);
+  let gy = 400 * Math.floor(days / 146097); days %= 146097;
+  if (days > 36524){ gy += 100 * Math.floor(--days / 36524); days %= 36524; if (days >= 365) days++; }
+  gy += 4 * Math.floor(days / 1461); days %= 1461;
+  if (days > 365){ gy += Math.floor((days - 1) / 365); days = (days - 1) % 365; }
+  let gd = days + 1;
+  const sal = [0, 31, ((gy % 4 === 0 && gy % 100 !== 0) || gy % 400 === 0) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  let gm; for (gm = 1; gm <= 12 && gd > sal[gm]; gm++) gd -= sal[gm];
+  return [gy, gm, gd];
+}
+function parseJ(str){
+  const m = faDigits(String(str || '')).trim().match(/^(\d{4})\D(\d{1,2})\D(\d{1,2})$/);
+  if (!m || +m[2] < 1 || +m[2] > 12 || +m[3] < 1 || +m[3] > 31) return null;
+  const [a, b, c] = j2g(+m[1], +m[2], +m[3]); return `${a}-${pad(b)}-${pad(c)}`;
+}
+const jEdit = k => { const [y, m, d] = jOfKey(k); return `${y}/${m}/${d}`; };
+const jStr = k => { const [y, m, d] = jOfKey(k); return fd(`${y}/${m}/${d}`); };
+const addDaysK = (k, n) => { const [y, m, d] = k.split('-').map(Number); return dayKey(new Date(y, m - 1, d + n)); };
+const chkTitle = e => `چک${e.bank ? ' ' + esc(e.bank) : ''} · سررسید ${jStr(e.due)} ${e.status === 'cleared' ? '<small style="color:var(--pri)">(وصول شد)</small>' : e.status === 'bounced' ? '<small style="color:var(--red)">(برگشتی)</small>' : '<small style="color:var(--amb)">(در جریان)</small>'}`;
+function chkBlock(es){
+  const p = es.filter(([, e]) => e.kind === 'chk' && e.status === 'pending');
+  if (!p.length) return '';
+  return `<h2 style="margin-top:6px">چک‌های در جریان</h2>${p.map(([id, e]) => `<div class="dep"><div class="tx"><b>${F(e.amount)} ریال${e.bank ? ' · ' + esc(e.bank) : ''}</b>
+    <small>سررسید ${jStr(e.due)}${e.due < dayKey(new Date()) ? ' — <b style="color:var(--red)">گذشته</b>' : ''}${e.num ? ' · ش ' + fd(esc(e.num)) : ''}</small></div>
+    <button data-chk="${esc(id)}:cleared">وصول شد</button><button data-chk="${esc(id)}:bounced" style="background:var(--red)">برگشت</button></div>`).join('')}`;
+}
 function jLong(d){ const [y,m,dd] = g2j(d.getFullYear(), d.getMonth()+1, d.getDate()); return `${fd(dd)} ${MONTHS[m-1]} ${fd(y)}`; }
 const jOf = d => g2j(d.getFullYear(), d.getMonth()+1, d.getDate());
 const jOfKey = k => { const [y,m,d] = k.split('-').map(Number); return g2j(y, m, d); };
@@ -534,7 +564,7 @@ document.addEventListener('input', e => {
 // ---------- داده ----------
 const S = {products:{}, days:{}, warranty:{}, cust:{}, cl:{}, cloud:false, loaded:false};
 let base = null;
-const WH_NAMES = {shop: 'انبار مغازه', farsude: 'انبار فرسوده'};
+const WH_NAMES = {shop: 'باتری مرکزی', farsude: 'انبار فرسوده'};
 let WH = 'shop';
 try { const w = localStorage.getItem('anbar-wh'); if (WH_NAMES[w]) WH = w; } catch(e){}
 const lsKey = w => w === 'shop' ? 'anbar-v1' : 'anbar-v1-' + w;
@@ -701,6 +731,7 @@ function renderProducts(){
       <div style="min-width:0">
         <div class="nm">${esc(p.name)}${nicTag(p)}</div>
         <div class="meta">${catTag(p)}${p.code ? 'کد ' + esc(p.code) : (p.cat ? '' : '&nbsp;')}</div>
+        ${WH === 'farsude' && +p.amp ? `<div class="pr">⚡ ${F(p.amp)} آمپر × ${F(Math.max(0, +p.qty || 0))} = <b>${F(p.amp * Math.max(0, +p.qty || 0))} آمپر</b></div>` : ''}
         ${depWaiting(id) ? `<div class="pr" style="color:var(--amb)">📦 امانت: ${F(depWaiting(id))} عدد (هنوز در انبار)</div>` : ''}
         ${p.sell || p.buy ? `<div class="pr">فروش <b>${F(p.sell)}</b> · خرید ${F(p.buy)} ریال</div>` : ''}
       </div>
@@ -776,6 +807,7 @@ function renderReport(){
   $('#stats').innerHTML =
     T('ارزش انبار (قیمت خرید)', ps.reduce((s, p) => s + Math.max(0, +p.qty || 0) * (p.buy || 0), 0), '', 'ریال') +
     T('ارزش انبار (قیمت فروش)', ps.reduce((s, p) => s + Math.max(0, +p.qty || 0) * (p.sell || 0), 0), '', 'ریال') +
+    (WH === 'farsude' ? T('⚡ کل آمپر انبار', ps.reduce((s, p) => s + Math.max(0, +p.qty || 0) * (+p.amp || 0), 0), 'hi', 'آمپر') : '') +
     T('کل موجودی انبار', units) + T('تعداد کالاها', ps.length, '', 'قلم') +
     T('تمام شده', zero, zero ? 'zero' : '', 'قلم') + T('رو به اتمام', lowN, '', 'قلم') +
     T('در گارانتی', Object.values(S.warranty).reduce((s, w) => s + (+w.qty || 0), 0));
@@ -803,8 +835,8 @@ document.addEventListener('click', e => {
 
 // ---------- فرم کالا ----------
 let editId = null;
-const FIELDS = ['name', 'fa', 'nic', 'code', 'cat', 'buy', 'sell', 'qty', 'unit', 'min', 'note'];
-const NUMS = ['buy', 'sell', 'qty', 'min'];
+const FIELDS = ['name', 'fa', 'nic', 'code', 'cat', 'buy', 'sell', 'qty', 'unit', 'min', 'amp', 'note'];
+const NUMS = ['buy', 'sell', 'qty', 'min', 'amp'];
 function openProduct(id = null){
   editId = id; const p = id ? S.products[id] : {};
   $('#pTitle').textContent = id ? 'ویرایش کالا' : 'کالای جدید';
@@ -812,6 +844,7 @@ function openProduct(id = null){
   $('#pExtra').hidden = !id;
   $('#pov').classList.add('on');
   syncNics();
+  $('#ampBox').hidden = WH !== 'farsude';
   if (!id) setTimeout(() => $('#f-name').focus(), 200);
 }
 const closeProduct = () => $('#pov').classList.remove('on');
@@ -913,8 +946,8 @@ async function copyOut(text, what, file){
   try { await navigator.clipboard.writeText(text); toast(what + ' کپی شد؛ در اکسل Paste کنید'); }
   catch(e){ await ask('متن زیر را انتخاب و کپی کنید:', 'بستن', text); }
 }
-$('#csvP').onclick = () => copyOut([csvRow(['کد','نام','نیکوتین (mg)','دسته','واحد','قیمت خرید','قیمت فروش','موجودی','حداقل','توضیحات'])]
-  .concat(sortedProducts().map(([, p]) => csvRow([p.code, p.name, p.nic, p.cat, p.unit, p.buy, p.sell, p.qty, p.min, p.note]))).join('\n'), 'لیست کالاها', 'kala.csv');
+$('#csvP').onclick = () => copyOut([csvRow(['کد','نام','نیکوتین (mg)','دسته','واحد','آمپر','قیمت خرید','قیمت فروش','موجودی','حداقل','توضیحات'])]
+  .concat(sortedProducts().map(([, p]) => csvRow([p.code, p.name, p.nic, p.cat, p.unit, p.amp, p.buy, p.sell, p.qty, p.min, p.note]))).join('\n'), 'لیست کالاها', 'kala.csv');
 $('#csvM').onclick = () => copyOut([csvRow(['تاریخ','ساعت','کالا','نوع','مقدار','قیمت واحد','جمع','توضیحات'])]
   .concat(allMoves().map(m => { const d = new Date(m.t);
     const [cy, cm, cd] = jOf(d);
@@ -1575,6 +1608,7 @@ function custBal(cid){
     if (e.kind === 'sale' || e.kind === 'dep') b += (+e.amount || 0) - (+e.paid || 0);
     if (e.kind === 'debit') b += +e.amount || 0;
     if (e.kind === 'credit' || e.kind === 'pay') b -= +e.amount || 0;
+    if (e.kind === 'chk' && e.status !== 'bounced') b -= +e.amount || 0;
   });
   return b;
 }
@@ -1587,8 +1621,11 @@ function renderCust(){
   const bals = Object.fromEntries(ids.map(id => [id, custBal(id)]));
   const deb = ids.reduce((s, id) => s + Math.max(0, bals[id]), 0), cre = ids.reduce((s, id) => s + Math.max(0, -bals[id]), 0);
   const nDep = Object.values(S.cl).filter(e => e.kind === 'dep' && e.status === 'wait').length;
-  $('#cStats').innerHTML = `<div class="card stat"><small>طلب شما از مشتری‌ها</small><b style="color:var(--red)">${F(deb)}</b></div><div class="card stat"><small>بدهی شما به مشتری‌ها</small><b style="color:var(--pri)">${F(cre)}</b></div>`;
+  $('#cStats').innerHTML = `<div class="card stat"><small>طلب شما (بدهکاران)</small><b style="color:var(--red)">${F(deb)}</b></div><div class="card stat"><small>بدهی شما (بستانکاران)</small><b style="color:var(--pri)">${F(cre)}</b></div>`;
   $('#cFilt').innerHTML = [['all', 'همه'], ['bed', 'بدهکار'], ['bes', 'بستانکار'], ['dep', `امانت (${F(nDep)})`]].map(([k, l]) => `<button data-cf="${k}" class="${cFilter === k ? 'on' : ''}">${l}</button>`).join('');
+  const soon = Object.entries(S.cl).filter(([, e]) => e.kind === 'chk' && e.status === 'pending' && e.due && e.due <= addDaysK(dayKey(new Date()), 7)).sort((a, b) => a[1].due.localeCompare(b[1].due));
+  $('#chkSoon').innerHTML = soon.length ? `<div class="card" style="padding:10px 12px;margin-bottom:10px;border-color:var(--amb)"><b style="font-size:14px">🏦 چک‌های نزدیک سررسید</b>
+    ${soon.map(([, e]) => `<div class="meta" style="margin-top:6px;cursor:pointer" data-cid="${esc(e.cid)}">${esc(S.cust[e.cid]?.name || '')} — ${F(e.amount)} ریال — ${jStr(e.due)}${e.due < dayKey(new Date()) ? ' <b style="color:var(--red)">گذشته</b>' : ''}</div>`).join('')}</div>` : '';
   const q = ($('#cq').value || '').trim().toLowerCase();
   const list = ids.filter(id => { const c = S.cust[id]; return !q || (c.name || '').toLowerCase().includes(q) || faDigits(c.phone || '').includes(faDigits(q)); })
     .filter(id => cFilter === 'all' || (cFilter === 'bed' && bals[id] > 0) || (cFilter === 'bes' && bals[id] < 0) || (cFilter === 'dep' && custDeps(id).length))
@@ -1596,10 +1633,10 @@ function renderCust(){
   $('#clist').innerHTML = list.length ? list.map(id => { const c = S.cust[id], nd = custDeps(id).length;
     return `<div class="card prod" data-cid="${esc(id)}"><div style="min-width:0"><div class="nm">${esc(c.name)}</div><div class="meta">${fd(esc(c.phone || ''))}${nd ? ` · <span style="color:var(--amb)">📦 ${F(nd)} امانت</span>` : ''}</div></div>
       <div style="text-align:left;font-size:13px">${balHtml(bals[id])}</div></div>`; }).join('')
-    : `<div class="empty"><b>${ids.length ? 'مشتری‌ای پیدا نشد' : 'هنوز مشتری‌ای ثبت نشده'}</b>${ids.length ? '' : 'با «+ مشتری» اولین مشتری را اضافه کنید.'}</div>`;
+    : `<div class="empty"><b>${ids.length ? 'طرف‌حسابی پیدا نشد' : 'هنوز طرف‌حسابی ثبت نشده'}</b>${ids.length ? '' : 'با «+ طرف‌حساب» اولین نفر را اضافه کنید.'}</div>`;
   // لیست مشتری‌ها در فرم فروش
   const cur = $('#mCust').value;
-  $('#mCust').innerHTML = '<option value="">— بدون مشتری —</option>' + Object.entries(S.cust).sort((a, b) => (a[1].name || '').localeCompare(b[1].name || '', 'fa')).map(([id, c]) => `<option value="${esc(id)}">${esc(c.name)}</option>`).join('');
+  $('#mCust').innerHTML = '<option value="">— بدون طرف‌حساب —</option>' + Object.entries(S.cust).sort((a, b) => (a[1].name || '').localeCompare(b[1].name || '', 'fa')).map(([id, c]) => `<option value="${esc(id)}">${esc(c.name)}</option>`).join('');
   $('#mCust').value = S.cust[cur] ? cur : '';
   $('#mCustBox').hidden = kind !== 'out';
   if (openCid && $('#cpov').classList.contains('on')) drawProfile();
@@ -1607,6 +1644,7 @@ function renderCust(){
 $('#cq').oninput = renderCust;
 $('#cFilt').onclick = e => { const b = e.target.closest('[data-cf]'); if (!b) return; cFilter = b.dataset.cf; renderCust(); };
 $('#clist').onclick = e => { const c = e.target.closest('[data-cid]'); if (c) openProfile(c.dataset.cid); };
+$('#chkSoon').onclick = e => { const c = e.target.closest('[data-cid]'); if (c) openProfile(c.dataset.cid); };
 $('#cAdd').onclick = () => custForm();
 $('#mCust').onchange = () => { $('#mPaidBox').hidden = !$('#mCust').value; $('#mPaid').value = ''; };
 document.querySelectorAll('#kind button').forEach(b => b.addEventListener('click', () => { $('#mCustBox').hidden = b.dataset.k !== 'out'; }));
@@ -1618,25 +1656,26 @@ function drawProfile(){
   const c = S.cust[openCid]; if (!c){ $('#cpov').classList.remove('on'); return; }
   const b = custBal(openCid), es = custEntries(openCid), deps = custDeps(openCid);
   const took = es.filter(([, e]) => e.kind === 'sale' || (e.kind === 'dep' && e.status === 'done')).reduce((s, [, e]) => s + (+e.qty || 0), 0);
-  const lbl = {sale: '🛒 خرید', pay: '💵 پرداخت پول', debit: '➕ بدهکار شد', credit: '➖ بستانکار شد', dep: '📦 امانت'};
+  const lbl = {sale: '🛒 خرید', pay: '💵 نقدی', debit: '➕ بدهکار', credit: '➖ بستانکار', dep: '📦 امانت', chk: '🏦 چک'};
   $('#cpBody').innerHTML = `<h3>${esc(c.name)}</h3><div class="note" style="margin:0 2px">${fd(esc(c.phone || ''))}${c.note ? ' · ' + esc(c.note) : ''}</div>
     <div class="cbal">${b > 0 ? `<span style="color:var(--red)">${F(b)} ریال بدهکار</span>` : b < 0 ? `<span style="color:var(--pri)">${F(-b)} ریال بستانکار</span>` : 'حساب تسویه است'}</div>
     <div class="note" style="margin:0 2px">${F(took)} عدد جنس برده${deps.length ? ` · ${F(deps.length)} امانت منتظر تحویل` : ''}</div>
     <div class="cact">
-      <button data-ca="sale"><i>🛒</i>فروش به او</button><button data-ca="pay"><i>💵</i>دریافت پول</button><button data-ca="dep"><i>📦</i>امانت جدید</button>
-      <button data-ca="debit"><i>➕</i>بدهکار کردن</button><button data-ca="credit"><i>➖</i>بستانکار کردن</button><button data-ca="edit"><i>✎</i>ویرایش</button>
+      <button data-ca="pay"><i>💵</i>نقدی</button><button data-ca="chk"><i>🏦</i>دریافت چک</button><button data-ca="dep"><i>📦</i>امانات</button>
+      <button data-ca="debit"><i>➕</i>بدهکار</button><button data-ca="credit"><i>➖</i>بستانکار</button><button data-ca="edit"><i>✎</i>ویرایش</button>
     </div>
     ${deps.length ? `<h2 style="margin-top:6px">امانت‌های منتظر تحویل</h2>${deps.map(([id, e]) => `<div class="dep"><div class="tx"><b>${F(e.qty)} × ${esc(e.name)}</b>
       <small>${jLong(new Date(e.t))} · ${+e.paid >= +e.amount ? 'پولش را داده' : `پرداخت ${F(e.paid)} از ${F(e.amount)}`}${e.note ? ' · ' + esc(e.note) : ''}</small></div>
       <button data-deliver="${esc(id)}">تحویل داد ✓</button></div>`).join('')}` : ''}
+    ${chkBlock(es)}
     <h2>سابقه</h2>
     ${es.length ? `<div class="card">${es.map(([id, e]) => {
       const amt = e.kind === 'sale' || e.kind === 'dep' ? `${F(e.amount)}${+e.paid ? `<small style="color:var(--pri)">پرداخت ${F(e.paid)}</small>` : ''}` : F(e.amount);
-      return `<div class="mv"><span class="tag ${e.kind === 'pay' || e.kind === 'credit' ? 'in' : 'out'}">${lbl[e.kind]}</span>
-        <div class="info"><b>${e.name ? F(e.qty) + ' × ' + esc(e.name) : esc(e.note || '')}${e.kind === 'dep' ? (e.status === 'done' ? ' <small style="color:var(--pri)">(تحویل شد)</small>' : ' <small style="color:var(--amb)">(در انتظار)</small>') : ''}</b>
-        <small>${jLong(new Date(e.t))}${e.name && e.note ? ' · ' + esc(e.note) : ''}</small></div>
+      return `<div class="mv"><span class="tag ${e.kind === 'pay' || e.kind === 'credit' || e.kind === 'chk' ? 'in' : 'out'}">${lbl[e.kind]}</span>
+        <div class="info"><b>${e.kind === 'chk' ? chkTitle(e) : e.name ? F(e.qty) + ' × ' + esc(e.name) : esc(e.note || '')}${e.kind === 'dep' ? (e.status === 'done' ? ' <small style="color:var(--pri)">(تحویل شد)</small>' : ' <small style="color:var(--amb)">(در انتظار)</small>') : ''}</b>
+        <small>${jLong(new Date(e.t))}${(e.name || e.kind === 'chk') && e.note ? ' · ' + esc(e.note) : ''}</small></div>
         <div class="amt">${amt}</div><button class="x" data-cdel="${esc(id)}">✕</button></div>`; }).join('')}</div>` : '<div class="empty" style="padding:20px">هنوز چیزی ثبت نشده</div>'}
-    <button class="btn2 danger" data-ca="del">حذف این مشتری</button><button class="btn2" data-ca="close">بستن</button>`;
+    <button class="btn2 danger" data-ca="del">حذف این طرف‌حساب</button><button class="btn2" data-ca="close">بستن</button>`;
 }
 $('#cpBody').onclick = async e => {
   const d = e.target.closest('[data-deliver]');
@@ -1648,6 +1687,12 @@ $('#cpBody').onclick = async e => {
     clPut(id, {...x, status: 'done', moveId: p ? mid : '', doneT: new Date().toISOString()});
     render(); toast('✓ تحویل شد و از موجودی کم شد'); return;
   }
+  const ck = e.target.closest('[data-chk]');
+  if (ck){
+    const [cid0, st] = ck.dataset.chk.split(':'), x = S.cl[cid0];
+    if (st === 'bounced' && !(await ask(`چک ${F(x.amount)} ریالی برگشت خورد؟<br><small>مبلغش دوباره به بدهی ${esc(S.cust[x.cid].name)} اضافه می‌شود.</small>`, 'برگشت خورد'))) return;
+    clPut(cid0, {...x, status: st}); render(); toast(st === 'cleared' ? '✓ چک وصول شد' : 'چک برگشتی ثبت شد و به بدهی برگشت'); return;
+  }
   const del = e.target.closest('[data-cdel]');
   if (del){
     const x = S.cl[del.dataset.cdel];
@@ -1658,10 +1703,9 @@ $('#cpBody').onclick = async e => {
   const a = b.dataset.ca;
   if (a === 'close') return $('#cpov').classList.remove('on');
   if (a === 'edit') return custForm(openCid);
-  if (a === 'sale'){ $('#cpov').classList.remove('on'); go('t-move'); $('#kind button[data-k=out]').click(); $('#mCust').value = openCid; $('#mPaidBox').hidden = false; setTimeout(() => $('#pq').focus(), 150); return; }
   if (a === 'del'){
-    if (custEntries(openCid).length && !(await ask('این مشتری سابقه دارد. همه‌ی سابقه‌اش هم حذف شود؟', 'حذف'))) return;
-    if (!custEntries(openCid).length && !(await ask('این مشتری حذف شود؟', 'حذف'))) return;
+    if (custEntries(openCid).length && !(await ask('این طرف‌حساب سابقه دارد. همه‌ی سابقه‌اش هم حذف شود؟', 'حذف'))) return;
+    if (!custEntries(openCid).length && !(await ask('این طرف‌حساب حذف شود؟', 'حذف'))) return;
     const o = {...S.cl}; Object.keys(o).forEach(k => { if (o[k].cid === openCid) delete o[k]; }); S.cl = o; clSave();
     const c = {...S.cust}; delete c[openCid]; S.cust = c; custPut();
     $('#cpov').classList.remove('on'); render(); toast('حذف شد'); return;
@@ -1670,10 +1714,10 @@ $('#cpBody').onclick = async e => {
 };
 function custForm(cid){
   const c = S.cust[cid] || {};
-  $('#cfBody').innerHTML = `<h3>${cid ? 'ویرایش مشتری' : 'مشتری جدید'}</h3>
+  $('#cfBody').innerHTML = `<h3>${cid ? 'ویرایش طرف‌حساب' : 'طرف‌حساب جدید'}</h3>
     <span class="lbl">نام *</span><input class="inp" id="cfName" value="${esc(c.name || '')}">
     <span class="lbl">شماره تماس</span><input class="inp" id="cfPhone" value="${esc(c.phone || '')}" inputmode="tel" style="direction:ltr;text-align:right">
-    <span class="lbl">توضیحات</span><input class="inp" id="cfNote" value="${esc(c.note || '')}" placeholder="مثلاً عمده‌خر، آدرس مغازه…">
+    <span class="lbl">توضیحات</span><input class="inp" id="cfNote" value="${esc(c.note || '')}">
     <div class="row"><div><span class="lbl">مانده‌ی قبلی (ریال)</span><input class="inp money" id="cfOpen" value="${c.open ? F(c.open) : ''}" inputmode="numeric"></div>
     <div><span class="lbl">وضعیت</span><select class="inp" id="cfOpenT"><option value="bed" ${c.openType !== 'bes' ? 'selected' : ''}>بدهکار</option><option value="bes" ${c.openType === 'bes' ? 'selected' : ''}>بستانکار</option></select></div></div>
     <button class="big" id="cfSave">ذخیره</button><button class="btn2" id="cfCancel">انصراف</button>`;
@@ -1688,8 +1732,8 @@ function custForm(cid){
   };
 }
 function entryForm(kind){
-  const T = {pay: 'دریافت پول از مشتری', debit: 'بدهکار کردن مشتری', credit: 'بستانکار کردن مشتری', dep: 'امانت جدید'}[kind];
-  const hint = {pay: 'از بدهی مشتری کم می‌شود.', debit: 'مثلاً «۱۰ کارتن جنس برده، باید جنسش را پس می‌داد و نداده».', credit: 'مثلاً «جنس مرجوعی آورد» یا «بیعانه داد».', dep: 'جنس تا وقتی مشتری نبرده در موجودی انبار می‌ماند.'}[kind];
+  const T = {pay: 'دریافت نقدی', debit: 'بدهکار', credit: 'بستانکار', dep: 'امانات', chk: 'دریافت چک'}[kind];
+  const hint = {chk: 'همین الان از بدهی کم می‌شود؛ اگر چک برگشت بخورد، دوباره به بدهی برمی‌گردد.', pay: 'از بدهی کم می‌شود.', debit: 'به بدهی اضافه می‌شود.', credit: 'از بدهی کم می‌شود (یا طلبکار می‌شود).', dep: 'جنس تا وقتی مشتری نبرده در موجودی انبار می‌ماند.'}[kind];
   const prods = sortedProducts();
   $('#cfBody').innerHTML = `<h3>${T}</h3><p class="note" style="margin:0 2px 6px">${hint}</p>
     ${kind === 'dep' ? `<span class="lbl">کالا *</span><select class="inp" id="efProd" style="direction:ltr"><option value="">— کالا —</option>${prods.map(([id, p]) => `<option value="${esc(id)}">${esc(p.name)} (${F(p.qty)})</option>`).join('')}</select>
@@ -1697,6 +1741,8 @@ function entryForm(kind){
       <span class="lbl">قیمت کل (ریال)</span><input class="inp money" id="efAmt" inputmode="numeric">
       <span class="lbl">چقدر پرداخت کرده؟ (ریال)</span><input class="inp money" id="efPaid" inputmode="numeric" placeholder="خالی = کامل پرداخت کرده">`
     : `<span class="lbl">مبلغ (ریال) *</span><input class="inp money" id="efAmt" inputmode="numeric">`}
+    ${kind === 'chk' ? `<div class="row"><div><span class="lbl">شماره چک</span><input class="inp" id="efNum" inputmode="numeric"></div><div><span class="lbl">بانک</span><input class="inp" id="efBank"></div></div>
+      <span class="lbl">تاریخ سررسید * (شمسی، مثل ${jEdit(dayKey(new Date()))})</span><input class="inp" id="efDue" style="direction:ltr;text-align:center">` : ''}
     <span class="lbl">توضیحات${kind === 'debit' || kind === 'credit' ? ' *' : ''}</span><input class="inp" id="efNote">
     <button class="big" id="efSave">ثبت</button><button class="btn2" id="efCancel">انصراف</button>`;
   $('#cfov').classList.add('on');
@@ -1717,6 +1763,11 @@ function entryForm(kind){
     } else {
       if (!amount){ toast('مبلغ را وارد کنید'); return; }
       if ((kind === 'debit' || kind === 'credit') && !note){ toast('توضیح بنویسید تا بعداً یادتان بماند'); return; }
+      if (kind === 'chk'){
+        const due = parseJ($('#efDue').value);
+        if (!due){ toast('تاریخ سررسید را درست بنویسید، مثل ' + jEdit(dayKey(new Date()))); return; }
+        Object.assign(e, {num: $('#efNum').value.trim(), bank: $('#efBank').value.trim(), due, status: 'pending'});
+      }
     }
     clPut(newId(), e); $('#cfov').classList.remove('on'); render(); toast('✓ ثبت شد');
   };
